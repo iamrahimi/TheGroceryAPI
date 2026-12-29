@@ -27,12 +27,12 @@ public class CategoriesController {
     }
 
     @GetMapping("/{id}")
-    public Category getById(@PathVariable int id) {
+    public Category getById(@PathVariable("id") int id) {
         return categories.getById(id);
     }
 
     @GetMapping("/{id}/products")
-    public List<Product> getProductsById(@PathVariable int id) {
+    public List<Product> getProductsById(@PathVariable("id") int id) {
         categories.getById(id);
         return products.listByCategoryId(id);
     }
@@ -46,14 +46,14 @@ public class CategoriesController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public Category updateCategory(@PathVariable int id, @RequestBody Category category) {
+    public Category updateCategory(@PathVariable("id") int id, @RequestBody Category category) {
         return categories.update(id, category);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCategory(@PathVariable int id) {
+    public void deleteCategory(@PathVariable("id") int id) {
         categories.delete(id);
     }
 }

@@ -3,6 +3,17 @@ let categoryService;
 class CategoryService {
 
 
+    async saveCategory(id, name, description) {
+        if (!userService.isAdmin()) throw new Error('Administrator required');
+        const category = {name: name.trim(), description: description.trim()};
+        if (!category.name || category.name.length > 100) throw new RangeError('Invalid category name');
+        const url = config.baseUrl + '/categories';
+        const response = id == null
+            ? await axios.post(url, category)
+            : await axios.put(url + '/' + id, category);
+        return response.data;
+    }
+
     getAllCategories(callback)
     {
         if (window.filePreview) return callback(filePreview.categories);

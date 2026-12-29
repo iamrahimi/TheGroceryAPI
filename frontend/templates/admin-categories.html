@@ -1,0 +1,31 @@
+<section class="content-form history catalog-admin category-admin">
+  <div class="cart-header">
+    <h1>Manage Categories</h1>
+    <button class="btn" id="new-category">+ Add category</button>
+  </div>
+  <div class="catalog-tools">
+    <button onclick="showProductAdmin()">Manage Products</button>
+    <button onclick="loadHome()">Back to store</button>
+  </div>
+  <p role="status"></p>
+  <table aria-label="Product categories">
+    <thead><tr><th>Category</th><th>Description</th><th>Action</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <dialog aria-labelledby="category-title">
+    <form>
+      <h2 id="category-title"></h2>
+      <label>Category name
+        <input class="form-control" name="categoryName" maxlength="100" required pattern=".*\S.*" autofocus>
+      </label>
+      <label>Description (optional)
+        <textarea class="form-control" name="description" rows="4"></textarea>
+      </label>
+      <p role="alert"></p>
+      <div class="editor-buttons">
+        <button type="button">Cancel</button>
+        <button class="btn" type="submit">Save category</button>
+      </div>
+    </form>
+  </dialog>
+</section>

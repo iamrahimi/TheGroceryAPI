@@ -189,3 +189,14 @@ article.product:hover h3,.item-link:hover{text-decoration:underline;text-underli
 .detail-add:hover{background:#116655;color:white}
 .detail-add:disabled{opacity:.55;cursor:default}
 .basket-row .stock-warning{display:block;color:#a02d21;font-size:14px;margin-top:6px}
+
+.category-admin form{display:grid;gap:18px}
+.category-admin label{display:grid;gap:7px;font-weight:bold}
+.category-admin td{overflow-wrap:anywhere;white-space:pre-line}
+.category-admin table{table-layout:fixed}
+.category-admin th:first-child{width:30%}
+.category-admin th:last-child{width:100px}
+.category-admin td button{margin-left:auto;text-decoration:underline}
+.category-admin [role=alert]:empty{display:none}
+nav.wrap:has(.manage-products) #search{min-width:150px}
+#categories button{overflow-wrap:anywhere}
