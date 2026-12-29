@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import com.iamsrahimi.thegroceryapi.repository.ShoppingCartRepository;
 import org.springframework.stereotype.Service;
+import com.iamsrahimi.thegroceryapi.repository.UserRepository;
 
 
 @Service
@@ -16,10 +17,14 @@ public class ShoppingCartService
     private final ShoppingCartRepository shoppingCartRepository;
     private final ProductService productService;
 
-    public ShoppingCartService(ShoppingCartRepository shoppingCartRepository, ProductService productService)
+    private final UserRepository users;
+
+    public ShoppingCartService(ShoppingCartRepository shoppingCartRepository, ProductService productService,
+                               UserRepository users)
     {
         this.shoppingCartRepository = shoppingCartRepository;
         this.productService = productService;
+        this.users = users;
     }
 
     private Product product(int id) {
@@ -40,6 +45,7 @@ public class ShoppingCartService
     }
 
     public ShoppingCart add(int userId, int productId) {
+        lockCart(userId);
         product(productId);
         CartItem row = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
         if (row == null) {
@@ -55,6 +61,7 @@ public class ShoppingCartService
     }
 
     public ShoppingCart update(int userId, int productId, int quantity) {
+        lockCart(userId);
         if (quantity < 1) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         CartItem row = shoppingCartRepository.findByUserIdAndProductId(userId, productId);
         if (row == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -62,7 +69,20 @@ public class ShoppingCartService
         return getByUserId(userId);
     }
 
+    public ShoppingCart remove(int userId, int productId) {
+        lockCart(userId);
+        if (shoppingCartRepository.deleteByUserIdAndProductId(userId, productId) == 0)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product is not in cart");
+        return getByUserId(userId);
+    }
+
+    // Serialize checkout and cart changes even when the cart has no rows yet.
+    public void lockCart(int userId) {
+        users.findUserById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     public void clear(int userId) {
+        lockCart(userId);
         shoppingCartRepository.deleteByUserId(userId);
     }
 }

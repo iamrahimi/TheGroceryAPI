@@ -1,0 +1,27 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const read = file => fs.readFileSync(file, 'utf8');
+vm.runInThisContext(read('js/lib/mustache.js'));
+vm.runInThisContext(read('js/storefront.js').split('\n')[0]);
+vm.runInThisContext(read('js/services/orders-service.js'));
+global.cartService = { money: n => '$' + Number(n).toFixed(2) };
+const template = read('templates/orders.html');
+const line = {productName:'Apple', salesPrice:2, quantity:2, discount:0, lineTotal:4};
+const first = {orderId:42, date:'2026-12-29T12:00:00', address:'<Street>', city:'Seattle',
+    state:'WA', zip:'98101', total:7, shippingAmount:0, items:[line, {...line, productName:'Pear', discount:0.25, lineTotal:3}]};
+const second = {...first, orderId:41, items:[line], total:4};
+const html = renderOrders(template, [first, second]);
+for (const value of ['#42','#41','Apple','Pear','25%','$7.00','$4.00','receipt-42','receipt-41','&#60;Street&#62;']) assert(html.includes(value),value);
+assert.equal(html.match(/Pear/g).length,1);
+assert.equal(html.match(/Apple/g).length,2);
+assert(!html.includes('{{') && !html.includes('<Street>'));
+assert(!renderOrders(template, []).includes('<table'));
+const row = {hidden:true};
+global.document = {getElementById: () => row};
+const button = {getAttribute:()=> 'receipt-42',setAttribute(){}};
+toggleOrder(button);
+assert(!row.hidden);
+toggleOrder(button);
+assert(row.hidden);
+console.log('PASS order history, receipt rows, escaping, empty state and details');

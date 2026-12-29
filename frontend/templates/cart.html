@@ -1,0 +1,46 @@
+<section class="content-form basket" aria-live="polite">
+  <div class="cart-header">
+    <h1>{{title}}</h1>
+    {{#clearable}}
+<button class="remove" onclick="cartService.clearCart()">Clear cart</button>{{/clearable}}
+  </div>
+  {{#receipt}}
+<p class="order-note" role="status">Thank you! Order #{{orderId}} has been placed.</p>
+<button class="btn" onclick="showOrders()">View my orders</button> {{/receipt}}
+  {{#notice}}
+<p class="order-note">Check your items and total before placing your order. Your saved profile address will be used.</p>{{/notice}}
+  {{#items}}
+    <div class="basket-row">
+      <button onclick="showImageDetailForm(this.firstElementChild.alt, this.firstElementChild.src)">
+        <img src="{{photo}}" alt="{{name}}" onerror="fallbackPhoto(this)">
+      </button>
+      <div><strong>{{name}}</strong><small>{{price}} each</small></div>
+      {{#editable}}
+      <div class="units">
+        <button aria-label="Subtract one {{name}}" onclick="cartService.change({{id}},{{less}})">−</button>
+        {{quantity}}
+        <button aria-label="Add one {{name}}" onclick="cartService.change({{id}},{{more}})">+</button>
+      </div>
+      <button class="remove" aria-label="Remove {{name}}" onclick="cartService.remove({{id}})">Remove</button>
+      {{/editable}}
+      {{#readOnly}}
+<span>Qty {{quantity}}</span>{{/readOnly}}
+      <strong>{{amount}}</strong>
+    </div>
+  {{/items}}
+  {{#empty}}
+<p class="order-note">Your cart is empty.</p>{{/empty}}
+  {{#hasItems}}
+<div class="basket-total"><span>Total</span><strong>{{total}}</strong></div>{{/hasItems}}
+  <div class="basket-actions">
+    {{#review}}
+      <button onclick="cartService.render()">Back to cart</button>
+      <button class="btn" onclick="cartService.checkout()">Confirm checkout</button>
+    {{/review}}
+    {{#shopping}}
+      <button onclick="loadHome()">Continue shopping</button>
+      {{#checkoutAllowed}}
+<button class="btn" onclick="cartService.render('review')">Checkout</button>{{/checkoutAllowed}}
+    {{/shopping}}
+  </div>
+</section>

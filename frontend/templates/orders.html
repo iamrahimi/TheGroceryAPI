@@ -1,0 +1,41 @@
+<section class="history content-form">
+  <div class="cart-header">
+    <h1>My Orders</h1>
+    <button onclick="loadHome()">Continue shopping</button>
+  </div>
+  {{#emptyHistory}}
+    <p class="order-note">You haven’t placed any orders yet.</p>
+  {{/emptyHistory}}
+  {{#hasHistory}}
+  <table aria-label="Order history">
+    <thead><tr><th>Order</th><th>Placed</th><th>Units</th><th>Total</th><th>Receipt</th></tr></thead>
+    {{#purchases}}
+    <tbody>
+      <tr>
+        <th scope="row">#{{number}}</th><td>{{placed}}</td><td>{{units}}</td><td><strong>{{paidTotal}}</strong></td>
+        <td><button aria-controls="receipt-{{number}}" aria-expanded="false" onclick="toggleOrder(this)">View details</button></td>
+      </tr>
+      <tr id="receipt-{{number}}" hidden>
+        <td colspan="5">
+          <div class="receipt-box">
+            <p><strong>Delivery address</strong> &nbsp; {{destination}}</p>
+            <table aria-label="Items for order {{number}}">
+              <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Discount</th><th>Line total</th></tr></thead>
+              <tbody>
+                {{#lines}}
+                <tr><td>{{productLabel}}</td><td>{{qty}}</td><td>{{unitPrice}}</td><td>{{discountLabel}}</td><td>{{lineAmount}}</td></tr>
+                {{/lines}}
+              </tbody>
+              <tfoot>
+                <tr><th colspan="4">Shipping</th><td>{{shipping}}</td></tr>
+                <tr><th colspan="4">Order total</th><td><strong>{{paidTotal}}</strong></td></tr>
+              </tfoot>
+            </table>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+    {{/purchases}}
+  </table>
+  {{/hasHistory}}
+</section>

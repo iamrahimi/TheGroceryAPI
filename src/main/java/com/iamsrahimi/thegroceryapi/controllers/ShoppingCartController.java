@@ -42,6 +42,11 @@ public class ShoppingCartController {
         return service.update(userId(principal), id, body.quantity());
     }
 
+    @DeleteMapping("/products/{id}")
+    public ShoppingCart remove(Principal principal, @PathVariable("id") int id) {
+        return service.remove(userId(principal), id);
+    }
+
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void clear(Principal principal) {
