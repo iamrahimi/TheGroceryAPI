@@ -11,8 +11,14 @@
 {{/admin}}
 {{#loggedin}}
 <button onclick="showOrders()">My Orders</button>
-<button onclick="editProfile()"><i data-icon="user"></i>Profile</button>
-<button onclick="userService.logout();loadHome()">Sign out</button>
+<div class="account-nav">
+  <button id="account-toggle" aria-expanded="false" aria-controls="account-links" onclick="toggleAccount()"><i data-icon="user"></i>Profile ▾</button>
+  <div id="account-links" hidden>
+    <button onclick="profileService.open()">View My Profile</button>
+    <button onclick="profileService.open('password')">Change Password</button>
+    <button onclick="closeAccount();userService.logout();loadHome()">Sign out</button>
+  </div>
+</div>
 {{/loggedin}}
 <button id="cart" onclick="userService.isLoggedIn()?showCart():showLoginForm()"><i data-icon="cart"></i><b id="cart-items">0</b><span id="total">$0.00</span></button>
 </nav>

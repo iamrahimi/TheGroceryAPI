@@ -23,7 +23,9 @@ function login(...roles) {
 (async () => {
     userService.setHeaderLogin();
     assert(!html.includes('Manage Products') && !html.includes('Manage Categories'));
+    assert(html.includes('View My Profile') === html.includes('My Orders'));
     login('ROLE_USER');
+    assert(html.includes('View My Profile') && html.includes('Change Password'));
     assert(!html.includes('Manage Products') && !html.includes('Manage Categories'));
     await assert.rejects(changeProduct('post', null, {}));
     assert.equal(calls.length,0);
@@ -40,7 +42,9 @@ function login(...roles) {
     const url=config.baseUrl+'/products';
     assert.deepEqual(calls,[['post',url,product],['put',url+'/4',product],['delete',url+'/4']]);
     assert.match(productError({response:{status:409}}), /cart or saved order/);
+    assert(html.includes('View My Profile') === html.includes('My Orders'));
     login('ROLE_USER');
+    assert(html.includes('View My Profile') && html.includes('Change Password'));
     assert(!html.includes('Manage Products') && !html.includes('Manage Categories'));
     console.log('PASS admin visibility, roles, form fields, product requests and conflict message');
 })();

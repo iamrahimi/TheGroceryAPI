@@ -200,3 +200,24 @@ article.product:hover h3,.item-link:hover{text-decoration:underline;text-underli
 .category-admin [role=alert]:empty{display:none}
 nav.wrap:has(.manage-products) #search{min-width:150px}
 #categories button{overflow-wrap:anywhere}
+
+.account-nav{position:relative;white-space:nowrap}
+#account-links{position:absolute;top:calc(100% + 14px);right:0;z-index:1000;width:218px;padding:8px;background:white;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 38px #003f3924}
+#account-links button{width:100%;justify-content:flex-start;padding:12px 14px;border-radius:10px}
+#account-links button:hover,#account-links button:focus-visible{background:#edf7ed}
+#account-links button:last-child{border-top:1px solid var(--line);color:#a02d21}
+.account-card{max-width:650px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 48px #083f390e}
+.account-banner{background:var(--ink);color:white;padding:30px 34px;display:flex;align-items:center;gap:22px;overflow-wrap:anywhere}
+.account-banner h1{font-size:30px;margin:4px 0;color:white}
+.account-banner small{letter-spacing:.14em;color:var(--lime)}
+.account-avatar{flex:none;display:grid;place-items:center;border-radius:50%;background:var(--lime);color:var(--ink);width:76px;height:76px;font-size:28px;font-weight:bold}
+.account-body{padding:32px;overflow-wrap:anywhere}
+.account-body dl,#profile-editor,#password-editor{display:grid;gap:22px}
+.account-body dl,#profile-editor{grid-template-columns:repeat(2,minmax(0,1fr))}
+.account-body .full{grid-column:1/-1}
+.account-body dt{color:#526b60;font-size:14px;margin-bottom:5px}
+.account-body label{display:grid;gap:6px;font-weight:bold;font-size:14px}
+.account-body input{padding:10px 12px;border-radius:10px}
+.account-actions{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:22px;margin-top:8px}
+.account-body [role=status]{background:#eff8ea;padding:12px;border-radius:10px}
+.account-body [role=alert]{color:#a02d21}
