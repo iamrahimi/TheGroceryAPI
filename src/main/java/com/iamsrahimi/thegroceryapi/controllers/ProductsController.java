@@ -24,7 +24,7 @@ public class ProductsController
         this.productService = productService;
     }
 
-    @GetMapping("/products")
+    @GetMapping
     @PreAuthorize("permitAll()")
     public List<Product> search(@RequestParam(name="cat", required = false) Integer categoryId,
                                 @RequestParam(name="minPrice", required = false) BigDecimal minPrice,
@@ -36,7 +36,7 @@ public class ProductsController
 
     @GetMapping("{id}")
     @PreAuthorize("permitAll()")
-    public Product getById(@PathVariable int id)
+    public Product getById(@PathVariable("id") int id)
     {
         Product product = productService.getById(id);
 
@@ -47,7 +47,7 @@ public class ProductsController
     }
 
     @PostMapping()
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Product> addProduct(@RequestBody Product product)
     {
         Product saved = productService.create(product);
@@ -55,8 +55,8 @@ public class ProductsController
     }
 
     @PutMapping("{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public Product updateProduct(@PathVariable int id, @RequestBody Product product)
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public Product updateProduct(@PathVariable("id") int id, @RequestBody Product product)
     {
         if (productService.getById(id) == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -65,13 +65,17 @@ public class ProductsController
     }
 
     @DeleteMapping("{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Void> deleteProduct(@PathVariable int id)
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<Void> deleteProduct(@PathVariable("id") int id)
     {
         if (productService.getById(id) == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 
-        productService.delete(id);
+        try {
+            productService.delete(id);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Product is referenced by a cart or order.", ex);
+        }
         return ResponseEntity.noContent().build();
     }
 }

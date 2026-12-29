@@ -10,13 +10,23 @@ import java.util.List;
 @Table(name = "orders")
 public class Order {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "order_id")
     private int orderId;
+    @Column(name = "user_id", nullable = false)
     private int userId;
+    @Column(name = "date", nullable = false)
     private LocalDateTime date = LocalDateTime.now();
-    private String address, city, state, zip;
+    @Column(nullable = false, length = 200)
+    private String address;
+    @Column(nullable = false, length = 50)
+    private String city, state;
+    @Column(nullable = false, length = 20)
+    private String zip;
+    @Column(name = "shipping_amount", precision = 10, scale = 2, nullable = false)
     private BigDecimal shippingAmount = BigDecimal.ZERO;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    @OrderBy("orderLineItemId ASC")
     private List<OrderLineItem> items = new ArrayList<>();
 
     protected Order() {}
@@ -31,6 +41,16 @@ public class Order {
             items.add(new OrderLineItem(this, item));
     }
 
+    public BigDecimal getTotal() {
+        return items.stream().map(OrderLineItem::getLineTotal)
+                .reduce(shippingAmount, BigDecimal::add);
+    }
+
+    public BigDecimal getShippingAmount() { return shippingAmount; }
+    public String getAddress() { return address; }
+    public String getCity() { return city; }
+    public String getState() { return state; }
+    public String getZip() { return zip; }
     public int getOrderId() { return orderId; }
     public int getUserId() { return userId; }
     public LocalDateTime getDate() { return date; }

@@ -25,9 +25,14 @@ public class OrderController {
         return users.getByUserName(principal.getName()).getId();
     }
 
+    @GetMapping
+    public java.util.List<Order> myOrders(Principal principal) {
+        return service.history(userId(principal));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Order checkout(Principal principal) {
-        return service.checkout(userId(principal));
+    public Order checkout(Principal principal, @RequestBody(required = false) OrderService.Review review) {
+        return service.checkout(userId(principal), review);
     }
 }

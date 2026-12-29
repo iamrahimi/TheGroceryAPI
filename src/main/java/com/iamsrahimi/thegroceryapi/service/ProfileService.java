@@ -19,4 +19,15 @@ public class ProfileService
     {
         return profileRepository.save(profile);
     }
+
+    public Profile getByUserId(int id) {
+        return profileRepository.findById(id).orElseThrow(() ->
+            new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+    }
+
+    public Profile update(int id, Profile profile) {
+        getByUserId(id);
+        profile.setUserId(id);
+        return profileRepository.save(profile);
+    }
 }

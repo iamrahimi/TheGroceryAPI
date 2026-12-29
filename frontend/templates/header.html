@@ -1,0 +1,17 @@
+<nav class="wrap">
+<a class="brand" href="#" onclick="loadHome()"><svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#8ec740" d="M19 19Q0 20 2 3Q20 3 19 19"/><path fill="currentColor" d="M14 42Q12 29 24 17L32 10Q22 16 20 21Q18 4 39 1Q42 25 23 25L20 42Z"/><path fill="#28956a" d="M14 36Q-1 33 0 19Q17 19 14 36"/></svg>fresh</a>
+<form id="search" onsubmit="searchStore();return false"><input type="search" id="query" oninput="filterCards()" aria-label="Search groceries" placeholder="Search for groceries…"><button aria-label="Search" data-icon="search"></button></form>
+<button onclick="toggleSaved()"><i data-icon="heart"></i>My Items</button>
+{{#loggedout}}
+<button onclick="showLoginForm()"><i data-icon="user"></i>Sign In</button>
+{{/loggedout}}
+{{#admin}}
+<button class="manage-products" onclick="showProductAdmin()">Manage Products</button>
+{{/admin}}
+{{#loggedin}}
+<button onclick="showOrders()">My Orders</button>
+<button onclick="editProfile()"><i data-icon="user"></i>Profile</button>
+<button onclick="userService.logout();loadHome()">Sign out</button>
+{{/loggedin}}
+<button id="cart" onclick="userService.isLoggedIn()?showCart():showLoginForm()"><i data-icon="cart"></i><b id="cart-items">0</b><span id="total">$0.00</span></button>
+</nav>

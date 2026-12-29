@@ -1,0 +1,16 @@
+{{#products}}
+<article class="product" onclick="if (!event.target.closest('.like, .add-button')) openProduct(this.dataset.id)" data-id="{{productId}}" data-name="{{name}}" data-description="{{description}}">
+  <button class="preview" aria-haspopup="dialog" aria-label="View {{name}}">
+    <img src="{{photoSrc}}" alt="{{name}}" onerror="fallbackPhoto(this)">
+  </button>
+  <div class="details">
+    <strong class="price">${{displayPrice}}</strong>
+    <h3>{{name}}</h3>
+    <small>{{subCategory}}</small>
+    <button class="like" aria-label="Save {{name}}" onclick="saveItem(this)" data-icon="heart"></button>
+  </div>
+  <div class="add-button">
+    <button class="add" aria-label="Add {{name}} to cart" onclick="userService.isLoggedIn() ? cartService.addToCart(Number(this.closest('article').dataset.id)) : showLoginForm()" data-icon="plus"></button>
+  </div>
+</article>
+{{/products}}
