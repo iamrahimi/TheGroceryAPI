@@ -44,6 +44,7 @@ public class ShoppingCartService
         return cart;
     }
 
+    // NEW FEATURE: Add a product or increase its quantity by one.
     public ShoppingCart add(int userId, int productId) {
         lockCart(userId);
         product(productId);
@@ -60,6 +61,7 @@ public class ShoppingCartService
         return getByUserId(userId);
     }
 
+    // NEW FEATURE: Set the quantity of a single cart line; reject nonpositive quantities.
     public ShoppingCart update(int userId, int productId, int quantity) {
         lockCart(userId);
         if (quantity < 1) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -69,6 +71,7 @@ public class ShoppingCartService
         return getByUserId(userId);
     }
 
+    // NEW FEATURE: Delete only the selected product for this user.
     public ShoppingCart remove(int userId, int productId) {
         lockCart(userId);
         if (shoppingCartRepository.deleteByUserIdAndProductId(userId, productId) == 0)
@@ -77,10 +80,12 @@ public class ShoppingCartService
     }
 
     // Serialize checkout and cart changes even when the cart has no rows yet.
+    // BUG FIX: Serialize cart changes and checkout using a user-row lock.
     public void lockCart(int userId) {
         users.findUserById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
+    // NEW FEATURE: Clear cart rows after successful checkout or a clear-cart request.
     public void clear(int userId) {
         lockCart(userId);
         shoppingCartRepository.deleteByUserId(userId);

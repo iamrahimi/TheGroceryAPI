@@ -51,6 +51,7 @@ public class UserService
         return userRepository.existsByUsername(username);
     }
 
+    // IMPROVEMENT: Enforce at least eight characters and the BCrypt 72-byte limit.
     private void validateNewPassword(String password) {
         if (password == null || password.isBlank()
                 || password.codePointCount(0, password.length()) < 8
@@ -60,6 +61,7 @@ public class UserService
         }
     }
 
+    // NEW FEATURE: Verify the current password and hash the replacement before saving.
     @Transactional
     public void changePassword(int userId, String current, String replacement) {
         validateNewPassword(replacement);
@@ -76,6 +78,7 @@ public class UserService
         userRepository.saveAndFlush(user);
     }
 
+    // SECURITY: Validate and hash new account passwords before persistence.
     public User create(User user)
     {
         validateNewPassword(user.getPassword());

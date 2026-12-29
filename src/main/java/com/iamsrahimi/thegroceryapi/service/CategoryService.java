@@ -29,6 +29,7 @@ public class CategoryService
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
+    // IMPROVEMENT: Validate category name and description against database limits.
     private void validate(Category category) {
         if (category.getName() != null) category.setName(category.getName().strip());
         if (category.getDescription() != null &&
@@ -38,12 +39,14 @@ public class CategoryService
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Supply a name of 1 to 100 characters");
     }
 
+    // NEW FEATURE: Add a category.
     public Category create(Category category) {
         validate(category);
         category.setCategoryId(0);
         return categoryRepository.save(category);
     }
 
+    // NEW FEATURE: Rename or edit a category without changing product assignments.
     public Category update(int id, Category category) {
         Category existing = getById(id);
         validate(category);

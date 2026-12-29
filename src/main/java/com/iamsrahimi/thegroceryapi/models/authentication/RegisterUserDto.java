@@ -14,6 +14,7 @@ public class RegisterUserDto {
     @NotEmpty
     private String password;
     @NotEmpty
+    // NEW FEATURE: Accept password confirmation during customer registration.
     private String confirmPassword;
     private String role;
 

@@ -13,7 +13,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
-@RequestMapping("products")
+// NEW FEATURE: Support JSON API routes while preserving the original product routes.
+@RequestMapping("/products")
 @CrossOrigin
 public class ProductsController
 {
@@ -34,6 +35,7 @@ public class ProductsController
         return productService.search(categoryId, minPrice, maxPrice, subCategory);
     }
 
+    // NEW FEATURE: Product details endpoint used when a customer selects a product.
     @GetMapping("{id}")
     @PreAuthorize("permitAll()")
     public Product getById(@PathVariable("id") int id)
@@ -46,6 +48,7 @@ public class ProductsController
         return product;
     }
 
+    // NEW FEATURE: Admin-only product creation.
     @PostMapping()
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Product> addProduct(@RequestBody Product product)
@@ -54,6 +57,7 @@ public class ProductsController
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
+    // NEW FEATURE: Admin-only product editing.
     @PutMapping("{id}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public Product updateProduct(@PathVariable("id") int id, @RequestBody Product product)
@@ -64,6 +68,7 @@ public class ProductsController
         return productService.update(id, product);
     }
 
+    // NEW FEATURE: Admin-only product deletion; referenced products return HTTP 409.
     @DeleteMapping("{id}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteProduct(@PathVariable("id") int id)

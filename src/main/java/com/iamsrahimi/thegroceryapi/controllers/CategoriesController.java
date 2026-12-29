@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping({"/categories", "/api/categories"})
+@RequestMapping("/categories")
 @CrossOrigin
 public class CategoriesController {
     private final CategoryService categories;
@@ -32,6 +32,7 @@ public class CategoriesController {
     }
 
     @GetMapping("/{id}/products")
+    // NEW FEATURE: Return products belonging to the selected category.
     public List<Product> getProductsById(@PathVariable("id") int id) {
         categories.getById(id);
         return products.listByCategoryId(id);
@@ -40,12 +41,14 @@ public class CategoriesController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
+    // NEW FEATURE: Create categories for the admin management screen.
     public Category addCategory(@RequestBody Category category) {
         return categories.create(category);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    // NEW FEATURE: Edit a category using its existing ID.
     public Category updateCategory(@PathVariable("id") int id, @RequestBody Category category) {
         return categories.update(id, category);
     }

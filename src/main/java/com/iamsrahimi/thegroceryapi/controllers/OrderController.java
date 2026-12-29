@@ -26,12 +26,21 @@ public class OrderController {
     }
 
     @GetMapping
+    // NEW FEATURE: Return order history for the authenticated customer only.
     public java.util.List<Order> myOrders(Principal principal) {
         return service.history(userId(principal));
     }
 
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN')")
+    // NEW FEATURE: Administrator-only JSON access to all orders.
+    public java.util.List<Order> allOrders() {
+        return service.allOrders();
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    // NEW FEATURE: Confirm checkout and return the saved order.
     public Order checkout(Principal principal, @RequestBody(required = false) OrderService.Review review) {
         return service.checkout(userId(principal), review);
     }

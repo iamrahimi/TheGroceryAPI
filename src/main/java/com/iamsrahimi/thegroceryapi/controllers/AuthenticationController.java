@@ -43,7 +43,8 @@ public class AuthenticationController {
         this.profileService = profileService;
     }
 
-    @RequestMapping(value = "/login", method = RequestMethod.POST)
+    // NEW FEATURE: Authentication API alias keeps the original login route working.
+    @PostMapping({"/login", "/api/auth/login"})
     public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginDto loginDto) {
         try
         {
@@ -67,11 +68,13 @@ public class AuthenticationController {
         }
     }
 
+    // NEW FEATURE: Register a customer and create their profile in one transaction.
     @Transactional
     @ResponseStatus(HttpStatus.CREATED)
-    @RequestMapping(value = "/register", method = RequestMethod.POST)
+    @PostMapping({"/register", "/api/auth/register"})
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
 
+        // IMPROVEMENT: Validate username and matching passwords before saving.
         if (newUser.getUsername() == null || newUser.getUsername().trim().isEmpty() || newUser.getUsername().trim().length() > 50)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid username");
         newUser.setUsername(newUser.getUsername().trim());
@@ -80,10 +83,12 @@ public class AuthenticationController {
         boolean exists = userService.exists(newUser.getUsername());
         if (exists)
         {
+            // BUG FIX: Return HTTP 409 for an existing username instead of an internal server error.
             // duplicate username -> 400 (not a 500)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "User Already Exists.");
         }
 
+        // SECURITY: Assign ROLE_USER on the server; never trust a requested admin role.
         // create user
         User user = userService.create(new User(0, newUser.getUsername(), newUser.getPassword(), "ROLE_USER"));
 
@@ -93,6 +98,13 @@ public class AuthenticationController {
         profileService.create(profile);
 
         return new ResponseEntity<>(user, HttpStatus.CREATED);
+    }
+
+    // NEW FEATURE: Return the signed-in user as JSON without exposing the password.
+    @GetMapping("/api/auth/me")
+    @PreAuthorize("isAuthenticated()")
+    public User currentUser(java.security.Principal principal) {
+        return userService.getByUserName(principal.getName());
     }
 
 }

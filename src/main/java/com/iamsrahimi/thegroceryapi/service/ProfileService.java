@@ -25,6 +25,7 @@ public class ProfileService
             new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
     }
 
+    // SECURITY: Use the authenticated user ID rather than trusting the submitted profile ID.
     public Profile update(int id, Profile profile) {
         getByUserId(id);
         profile.setUserId(id);

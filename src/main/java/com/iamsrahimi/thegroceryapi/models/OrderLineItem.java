@@ -3,6 +3,7 @@ package com.iamsrahimi.thegroceryapi.models;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
+// NEW FEATURE: Store purchased quantities, prices and discounts in order_line_items.
 @Entity
 @Table(name = "order_line_items")
 public class OrderLineItem {
@@ -24,6 +25,7 @@ public class OrderLineItem {
 
     protected OrderLineItem() {}
 
+    // NEW FEATURE: Capture the purchase price and quantity from the cart at checkout.
     public OrderLineItem(Order order, ShoppingCartItem item) {
         this.order = order;
         product = item.getProduct();
