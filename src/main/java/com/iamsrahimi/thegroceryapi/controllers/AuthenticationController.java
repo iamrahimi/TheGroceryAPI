@@ -10,6 +10,7 @@ import com.iamsrahimi.thegroceryapi.security.jwt.TokenProvider;
 import com.iamsrahimi.thegroceryapi.service.ProfileService;
 import com.iamsrahimi.thegroceryapi.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -66,17 +67,21 @@ public class AuthenticationController {
         }
     }
 
+    @Transactional
     @ResponseStatus(HttpStatus.CREATED)
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
 
-        if (!newUser.getPassword().equals(newUser.getConfirmPassword()))
+        if (newUser.getUsername() == null || newUser.getUsername().trim().isEmpty() || newUser.getUsername().trim().length() > 50)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid username");
+        newUser.setUsername(newUser.getUsername().trim());
+        if (newUser.getPassword() == null || !newUser.getPassword().equals(newUser.getConfirmPassword()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords must match");
         boolean exists = userService.exists(newUser.getUsername());
         if (exists)
         {
             // duplicate username -> 400 (not a 500)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User Already Exists.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "User Already Exists.");
         }
 
         // create user

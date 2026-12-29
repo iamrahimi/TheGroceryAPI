@@ -94,3 +94,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadHome();
 });
+
+function showRegisterForm() {
+    templateBuilder.build('register', {}, 'login');
+}
+
+async function registerNewUser(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const error = form.querySelector('#register-error');
+    const username = form.querySelector('#register-username').value.trim();
+    if (button.disabled) return;
+    button.disabled = true;
+    error.textContent = '';
+    try {
+        await userService.register(username, form.querySelector('#register-password').value,
+            form.querySelector('#register-confirm').value);
+        if (!form.isConnected) return;
+        templateBuilder.build('login-form', {}, 'login', () => {
+            document.getElementById('username').value = username;
+            const notice = document.createElement('div');
+            notice.className = 'alert alert-success';
+            notice.setAttribute('role', 'status');
+            notice.textContent = 'Account created successfully. Please log in.';
+            document.querySelector('#login-form .modal-body').prepend(notice);
+            document.getElementById('password').focus();
+        });
+    } catch (e) {
+        if (!form.isConnected) return;
+        const status = e.response?.status;
+        error.textContent = status === 409 ? 'Username already exists.' : status === 400 ?
+            'Check your username and password.' : e.response || e.request ?
+            'Registration failed. Please try again.' : e.message;
+    } finally {
+        button.disabled = false;
+    }
+}

@@ -1,0 +1,17 @@
+<div id="register-form" class="modal">
+  <div class="modal-dialog" role="document" aria-labelledby="register-title">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="register-title">Create Account</h5><button type="button" class="btn-close" onclick="hideModalForm()" aria-label="Close"></button></div>
+      <form onsubmit="registerNewUser(event)">
+        <div class="modal-body">
+          <div class="form-floating mb-3"><input class="form-control" id="register-username" placeholder="Username" autocomplete="username" required maxlength="50"><label for="register-username">Username</label></div>
+          <div class="form-floating mb-3"><input type="password" class="form-control" id="register-password" placeholder="Password" autocomplete="new-password" required minlength="8"><label for="register-password">Password</label></div>
+          <div class="form-text mb-3">Use at least 8 characters and at most 72 UTF-8 bytes.</div>
+          <div class="form-floating mb-3"><input type="password" class="form-control" id="register-confirm" placeholder="Confirm password" autocomplete="new-password" required><label for="register-confirm">Confirm password</label></div>
+          <div id="register-error" class="text-danger" role="alert"></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-link me-auto" onclick="showLoginForm()">Back to Login</button><button type="submit" class="btn btn-primary">Create Account</button></div>
+      </form>
+    </div>
+  </div>
+</div>
