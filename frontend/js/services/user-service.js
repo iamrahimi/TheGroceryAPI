@@ -89,33 +89,15 @@ class UserService {
         templateBuilder.build('header', user, 'header-user');
     }
 
-    register (username, password, confirm)
+    async register(username, password, confirm)
     {
         const error = passwordErrorForNewValue(password);
-        if (error) {
-            templateBuilder.append('error', {error}, 'errors');
-            return;
-        }
-        const url = config.baseUrl + '/register';
-        const register = {
-            username: username,
-            password: password,
-            confirmPassword: confirm,
-            role: 'USER'
-        };
-
-        axios.post(url, register)
-             .then(response => {
-                 console.log(response.data)
-             })
-            .catch(error => {
-
-                const data = {
-                    error: "User registration failed."
-                };
-
-                templateBuilder.append("error", data, "errors")
-            });
+        if (error) throw new Error(error);
+        if (!username.trim()) throw new Error('Enter a username.');
+        if (password !== confirm) throw new Error('Passwords do not match.');
+        return axios.post(config.baseUrl + '/register', {
+            username: username.trim(), password, confirmPassword: confirm
+        });
     }
 
     login (username, password)
