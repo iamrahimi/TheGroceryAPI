@@ -4,72 +4,56 @@ import com.iamsrahimi.thegroceryapi.models.Category;
 import com.iamsrahimi.thegroceryapi.models.Product;
 import com.iamsrahimi.thegroceryapi.service.CategoryService;
 import com.iamsrahimi.thegroceryapi.service.ProductService;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-
 import java.util.List;
 
-// add the annotations to make this a REST controller
-// add the annotation to make this controller the endpoint for the following url
-    // http://localhost:8080/categories
-// add annotation to allow cross site origin requests
 @RestController
-@RequestMapping("/categories")
+@RequestMapping({"/categories", "/api/categories"})
 @CrossOrigin
-public class CategoriesController
-{
-    private CategoryService categoryService;
-    private ProductService productService;
+public class CategoriesController {
+    private final CategoryService categories;
+    private final ProductService products;
 
-
-    // create an Autowired constructor to inject the categoryService and productService
-
-    // add the appropriate annotation for a get action
-    public List<Category> getAll()
-    {
-        // find and return all categories
-        return null;
+    public CategoriesController(CategoryService categories, ProductService products) {
+        this.categories = categories;
+        this.products = products;
     }
 
-    // add the appropriate annotation for a get action
-    public Category getById(@PathVariable int id)
-    {
-        // get the category by id
-        return null;
+    @GetMapping
+    public List<Category> getAll() {
+        return categories.getAllCategories();
     }
 
-    // the url to return all products in category 1 would look like this
-    // https://localhost:8080/categories/1/products
-    @GetMapping("{categoryId}/products")
-    public List<Product> getProductsById(@PathVariable int categoryId)
-    {
-        // get a list of product by categoryId
-        return null;
+    @GetMapping("/{id}")
+    public Category getById(@PathVariable int id) {
+        return categories.getById(id);
     }
 
-    // add annotation to call this method for a POST action
-    // add annotation to ensure that only an ADMIN can call this function
-    public ResponseEntity<Category> addCategory(@RequestBody Category category)
-    {
-        // insert the category and return it with status 201 Created
-        return null;
+    @GetMapping("/{id}/products")
+    public List<Product> getProductsById(@PathVariable int id) {
+        categories.getById(id);
+        return products.listByCategoryId(id);
     }
 
-    // add annotation to call this method for a PUT (update) action - the url path must include the categoryId
-    // add annotation to ensure that only an ADMIN can call this function
-    public Category updateCategory(@PathVariable int id, @RequestBody Category category)
-    {
-        // update the category by id and return the updated category (200 OK)
-        return null;
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Category addCategory(@RequestBody Category category) {
+        return categories.create(category);
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Category updateCategory(@PathVariable int id, @RequestBody Category category) {
+        return categories.update(id, category);
+    }
 
-    // add annotation to call this method for a DELETE action - the url path must include the categoryId
-    // add annotation to ensure that only an ADMIN can call this function
-    public ResponseEntity<Void> deleteCategory(@PathVariable int id)
-    {
-        // delete the category by id and return status 204 No Content
-        return null;
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCategory(@PathVariable int id) {
+        categories.delete(id);
     }
 }

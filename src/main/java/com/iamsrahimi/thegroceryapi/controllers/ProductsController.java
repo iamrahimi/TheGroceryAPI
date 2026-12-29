@@ -24,7 +24,7 @@ public class ProductsController
         this.productService = productService;
     }
 
-    @GetMapping("/products")
+    @GetMapping
     @PreAuthorize("permitAll()")
     public List<Product> search(@RequestParam(name="cat", required = false) Integer categoryId,
                                 @RequestParam(name="minPrice", required = false) BigDecimal minPrice,
