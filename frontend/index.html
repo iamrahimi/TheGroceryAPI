@@ -29,6 +29,7 @@
     <script src="js/storefront.js"></script>
     <script src="js/services/orders-service.js"></script>
     <script src="js/services/admin-products.js"></script>
+    <script src="js/product-details.js"></script>
     <script src="js/application.js"></script>
 </head>
 <body>
@@ -43,6 +44,22 @@
 
     <main class="wrap" id="main">
     </main>
+
+    <dialog id="product-details" aria-labelledby="detail-name">
+        <button type="button" class="btn-close" aria-label="Close product details" onclick="this.closest('dialog').close()" autofocus></button>
+        <p role="status"></p>
+        <div class="detail-grid" hidden>
+            <img alt="" onerror="fallbackPhoto(this)">
+            <section>
+                <small id="detail-category"></small>
+                <h2 id="detail-name"></h2>
+                <strong id="detail-price"></strong>
+                <p id="detail-description"></p>
+                <p id="detail-stock"></p>
+                <button class="detail-add"></button>
+            </section>
+        </div>
+    </dialog>
 
     <footer><div class="wrap heading"><strong>fresh</strong><a href="#">Back to top ↑</a></div></footer>
 

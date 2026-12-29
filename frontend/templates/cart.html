@@ -11,10 +11,14 @@
 <p class="order-note">Check your items and total before placing your order. Your saved profile address will be used.</p>{{/notice}}
   {{#items}}
     <div class="basket-row">
-      <button onclick="showImageDetailForm(this.firstElementChild.alt, this.firstElementChild.src)">
+      <button aria-haspopup="dialog" onclick="openProduct({{id}})">
         <img src="{{photo}}" alt="{{name}}" onerror="fallbackPhoto(this)">
       </button>
-      <div><strong>{{name}}</strong><small>{{price}} each</small></div>
+      <div><button class="item-link" onclick="openProduct({{id}})">{{name}}</button><small>{{price}} each</small>
+        {{#shortStock}}
+          <strong class="stock-warning">Only {{availableUnits}} available. Reduce quantity or remove.</strong>
+        {{/shortStock}}
+      </div>
       {{#editable}}
       <div class="units">
         <button aria-label="Subtract one {{name}}" onclick="cartService.change({{id}},{{less}})">−</button>

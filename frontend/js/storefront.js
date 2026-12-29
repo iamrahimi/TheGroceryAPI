@@ -31,10 +31,6 @@ function fallbackPhoto(img) {
     img.onerror = null;
     img.src = stockPhoto(img.alt);
 }
-function openProduct(btn) {
-    const img = btn.querySelector('img');
-    showImageDetailForm(img.alt,img.src);
-}
 function goToProducts() {
     field('products')?.scrollIntoView({behavior:'smooth'});
 }

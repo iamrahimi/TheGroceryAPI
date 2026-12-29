@@ -31,6 +31,7 @@ class ShoppingCartService {
                 if (user !== userService.currentUser) return;
                 const status = error.response?.status;
                 if (status === 401 || status === 403) message = 'Please sign in again.';
+                if (status === 422) message = 'Not enough stock. Adjust the highlighted quantities in your cart.';
                 if (status === 409 || status === 400) message = 'Please reopen your cart to review the latest items.';
                 templateBuilder.append('error', {error: message}, 'errors');
                 if (page?.isConnected && page === this.page) {
@@ -105,6 +106,8 @@ class ShoppingCartService {
                 {productId: item.productId, name: 'Product #' + item.productId};
             return {
                 id: product.productId, name: product.name, photo: productPhoto(product),
+                shortStock: !order && product.stock != null && product.stock < item.quantity,
+                availableUnits: String(product.stock ?? ''),
                 quantity: item.quantity, less: item.quantity - 1, more: item.quantity + 1,
                 price: this.money(item.salesPrice ?? product.price), amount: this.money(item.lineTotal)
             };

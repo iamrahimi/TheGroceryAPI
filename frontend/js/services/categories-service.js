@@ -10,6 +10,7 @@ class CategoryService {
 
         return axios.get(url)
             .then(response => {
+                this.categories = response.data;
                 callback(response.data);
             })
             .catch(error => {

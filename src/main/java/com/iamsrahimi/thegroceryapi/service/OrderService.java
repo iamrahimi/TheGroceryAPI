@@ -2,6 +2,8 @@ package com.iamsrahimi.thegroceryapi.service;
 
 import com.iamsrahimi.thegroceryapi.models.*;
 import com.iamsrahimi.thegroceryapi.repository.OrderRepository;
+import com.iamsrahimi.thegroceryapi.repository.ProductRepository;
+import java.util.TreeMap;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +15,11 @@ public class OrderService {
     private final ShoppingCartService carts;
     private final ProfileService profiles;
 
-    public OrderService(OrderRepository orders, ShoppingCartService carts, ProfileService profiles) {
+    private final ProductRepository products;
+
+    public OrderService(OrderRepository orders, ShoppingCartService carts, ProfileService profiles,
+                        ProductRepository products) {
+        this.products = products;
         this.orders = orders;
         this.carts = carts;
         this.profiles = profiles;
@@ -41,6 +47,15 @@ public class OrderService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cart is empty");
         if (review != null && !review.matches(cart))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Review the updated cart");
+        // Take product locks in the same order for every customer. Throwing here
+        // rolls back all earlier deductions in this checkout.
+        for (ShoppingCartItem item : new TreeMap<>(cart.getItems()).values()) {
+            if (products.deductStock(item.getProductId(), item.getQuantity()) != 1) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Insufficient stock for " + item.getProduct().getName());
+            }
+        }
+
         Order order = orders.saveAndFlush(new Order(profiles.getByUserId(userId), cart));
         carts.clear(userId);
         return order;

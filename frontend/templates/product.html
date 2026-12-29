@@ -1,6 +1,6 @@
 {{#products}}
-<article class="product" data-id="{{productId}}" data-name="{{name}}" data-description="{{description}}">
-  <button class="preview" onclick="openProduct(this)" aria-label="View {{name}}">
+<article class="product" onclick="if (!event.target.closest('.like, .add-button')) openProduct(this.dataset.id)" data-id="{{productId}}" data-name="{{name}}" data-description="{{description}}">
+  <button class="preview" aria-haspopup="dialog" aria-label="View {{name}}">
     <img src="{{photoSrc}}" alt="{{name}}" onerror="fallbackPhoto(this)">
   </button>
   <div class="details">
