@@ -1,0 +1,34 @@
+<section class="content-form history catalog-admin">
+  <div class="cart-header">
+    <h1>Manage Products</h1>
+    <button class="btn" id="new-product">+ Add product</button>
+  </div>
+  <div class="catalog-tools">
+    <input class="form-control" type="search" placeholder="Find by name, category or ID" aria-label="Find a product">
+    <span id="product-count"></span>
+    <button onclick="loadHome()">Back to store</button>
+  </div>
+  <p role="status" id="catalog-status"></p>
+  <table aria-label="Product catalog">
+    <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <dialog aria-labelledby="product-title">
+    <form id="product-editor">
+      <h2 id="product-title"></h2>
+      <label class="full">Product name<input name="name" required maxlength="100" pattern=".*\S.*"></label>
+      <label>Price ($)<input name="price" type="number" min="0" max="99999999.99" step="0.01" required></label>
+      <label>Stock<input name="stock" type="number" min="0" max="2147483647" step="1" required></label>
+      <label>Category<select name="categoryId" required><option value="">Select a category</option></select></label>
+      <label>Subcategory<input name="subCategory" maxlength="20"></label>
+      <label class="full">Image URL or filename<input name="imageUrl" maxlength="200" placeholder="bananas.jpg"></label>
+      <label class="full">Description<textarea name="description" rows="3"></textarea></label>
+      <label class="full"><input type="checkbox" name="featured"> Featured product</label>
+      <p class="full" role="alert"></p>
+      <div class="full editor-buttons">
+        <button type="button">Cancel</button>
+        <button class="btn" type="submit">Save product</button>
+      </div>
+    </form>
+  </dialog>
+</section>

@@ -5,6 +5,9 @@
 {{#loggedout}}
 <button onclick="showLoginForm()"><i data-icon="user"></i>Sign In</button>
 {{/loggedout}}
+{{#admin}}
+<button class="manage-products" onclick="showProductAdmin()">Manage Products</button>
+{{/admin}}
 {{#loggedin}}
 <button onclick="showOrders()">My Orders</button>
 <button onclick="editProfile()"><i data-icon="user"></i>Profile</button>

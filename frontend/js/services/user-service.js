@@ -26,7 +26,8 @@ class UserService {
             token: user.token,
             userId: user.user.id,
             username: user.user.username,
-            role: user.user.authorities[0].name
+            role: user.user.authorities?.[0]?.name,
+            roles: (user.user.authorities || []).map(authority => authority.name)
         }
         localStorage.setItem('user', JSON.stringify(this.currentUser));
     }
@@ -65,6 +66,12 @@ class UserService {
         return this.currentUser.token !== undefined;
     }
 
+    isAdmin()
+    {
+        const roles = this.currentUser.roles || [this.currentUser.role];
+        return this.isLoggedIn() && roles.includes('ROLE_ADMIN');
+    }
+
     getCurrentUser()
     {
         return this.currentUser;
@@ -74,6 +81,7 @@ class UserService {
     {
         const user = {
                 username: this.getUserName(),
+                admin: this.isAdmin(),
                 loggedin: this.isLoggedIn(),
                 loggedout: !this.isLoggedIn()
             };
