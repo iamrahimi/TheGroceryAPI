@@ -30,6 +30,10 @@ public class CategoryService
     }
 
     private void validate(Category category) {
+        if (category.getName() != null) category.setName(category.getName().strip());
+        if (category.getDescription() != null &&
+                category.getDescription().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 65535)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category description is too long");
         if (category.getName() == null || category.getName().isBlank() || category.getName().length() > 100)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Supply a name of 1 to 100 characters");
     }

@@ -22,13 +22,13 @@ function login(...roles) {
 }
 (async () => {
     userService.setHeaderLogin();
-    assert(!html.includes('Manage Products'));
+    assert(!html.includes('Manage Products') && !html.includes('Manage Categories'));
     login('ROLE_USER');
-    assert(!html.includes('Manage Products'));
+    assert(!html.includes('Manage Products') && !html.includes('Manage Categories'));
     await assert.rejects(changeProduct('post', null, {}));
     assert.equal(calls.length,0);
     login('ROLE_USER','ROLE_ADMIN');
-    assert(html.includes('Manage Products') && html.includes('My Orders'));
+    assert(html.includes('Manage Products') && html.includes('My Orders') && html.includes('Manage Categories'));
     const fields = {namedItem(key){return this[key]}, featured:{checked:true}};
     const product = {name:'Rice',price:3.95,stock:10,categoryId:3,subCategory:'Grains',
         imageUrl:'rice.jpg',description:'White rice',featured:true};
@@ -41,6 +41,6 @@ function login(...roles) {
     assert.deepEqual(calls,[['post',url,product],['put',url+'/4',product],['delete',url+'/4']]);
     assert.match(productError({response:{status:409}}), /cart or saved order/);
     login('ROLE_USER');
-    assert(!html.includes('Manage Products'));
+    assert(!html.includes('Manage Products') && !html.includes('Manage Categories'));
     console.log('PASS admin visibility, roles, form fields, product requests and conflict message');
 })();
