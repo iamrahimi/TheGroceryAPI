@@ -8,7 +8,7 @@ const dialog = {
 };
 global.document = {addEventListener(){},getElementById:()=>dialog, querySelector:()=>null};
 global.window = {};
-global.config = {baseUrl:'http://localhost:8080'};
+// global.config = {baseUrl:'http://localhost:8080'};
 global.categoryService = {categories:[{categoryId:1,name:'Produce'}]};
 global.productPhoto = ()=>'apple.jpg';
 let product = {productId:7,name:'Apple',categoryId:1,subCategory:'Fresh',price:2.5,stock:3,description:'Crisp'};

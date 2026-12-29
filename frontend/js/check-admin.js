@@ -5,7 +5,7 @@ const read = name => fs.readFileSync(name, 'utf8');
 global.document = {addEventListener() {}};
 global.window = {filePreview:true};
 global.localStorage = {setItem() {}};
-global.config = {baseUrl:'http://localhost:8080'};
+// global.config = {baseUrl:'http://localhost:8080'};
 const calls = [];
 global.axios = {};
 for (const method of ['post','put','delete']) axios[method] = (...args) => calls.push([method,...args]);

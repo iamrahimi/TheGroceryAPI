@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 global.document = {addEventListener(){}, createElement:()=>({setAttribute(){}})};
-global.config = {baseUrl:'http://localhost:8080'};
+// global.config = {baseUrl:'http://localhost:8080'};
 let admin = false;
 global.userService = {isAdmin:()=>admin};
 const calls = [];
