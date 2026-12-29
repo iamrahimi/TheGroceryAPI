@@ -38,17 +38,20 @@ public class ShoppingCartController {
     public record Quantity(int quantity) {}
 
     @PutMapping("/products/{id}")
+    // NEW FEATURE: Change the quantity of an individual cart product.
     public ShoppingCart update(Principal principal, @PathVariable int id, @RequestBody Quantity body) {
         return service.update(userId(principal), id, body.quantity());
     }
 
     @DeleteMapping("/products/{id}")
+    // NEW FEATURE: Remove one product line without deleting the entire cart.
     public ShoppingCart remove(Principal principal, @PathVariable("id") int id) {
         return service.remove(userId(principal), id);
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    // NEW FEATURE: Empty only the signed-in customer cart.
     public void clear(Principal principal) {
         service.clear(userId(principal));
     }

@@ -63,6 +63,9 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        // SECURITY: Allow public login and registration while protecting the current-user endpoint.
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/login", "/register").permitAll()
+                        .requestMatchers("/api/auth/me").authenticated()
                         .anyRequest().permitAll())
 
                 .addFilterBefore(new JWTFilter(tokenProvider), UsernamePasswordAuthenticationFilter.class);

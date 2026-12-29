@@ -14,6 +14,7 @@ public interface ShoppingCartRepository extends JpaRepository<CartItem, Integer>
 
     CartItem findByUserIdAndProductId(int userId, int productId);
 
+    // NEW FEATURE: Delete a single cart line scoped to its owner.
     long deleteByUserIdAndProductId(int userId, int productId);
 
     void deleteByUserId(int userId);

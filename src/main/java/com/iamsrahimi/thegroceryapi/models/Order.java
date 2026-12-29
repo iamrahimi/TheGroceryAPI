@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+// NEW FEATURE: Map confirmed purchases to the orders table.
 @Entity
 @Table(name = "orders")
 public class Order {
@@ -16,6 +17,7 @@ public class Order {
     private int userId;
     @Column(name = "date", nullable = false)
     private LocalDateTime date = LocalDateTime.now();
+    // BUG FIX: Match the expanded 200-character order address column to the profile limit.
     @Column(nullable = false, length = 200)
     private String address;
     @Column(nullable = false, length = 50)
@@ -25,6 +27,7 @@ public class Order {
     @Column(name = "shipping_amount", precision = 10, scale = 2, nullable = false)
     private BigDecimal shippingAmount = BigDecimal.ZERO;
 
+    // NEW FEATURE: Persist order line items together with the order.
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
     @OrderBy("orderLineItemId ASC")
     private List<OrderLineItem> items = new ArrayList<>();

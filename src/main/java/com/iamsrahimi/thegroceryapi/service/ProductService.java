@@ -48,6 +48,7 @@ public class ProductService
         return productRepository.findById(productId).orElse(null);
     }
 
+    // IMPROVEMENT: Validate product fields, stock, price and category before saving.
     private void validate(Product product) {
         BigDecimal price = product.getPrice();
         if (product.getName() == null || product.getName().isBlank() || product.getName().length() > 100
@@ -62,6 +63,7 @@ public class ProductService
         product.setName(product.getName().trim());
     }
 
+    // NEW FEATURE: Create a product with a generated ID.
     public Product create(Product product)
     {
         validate(product);
@@ -69,6 +71,7 @@ public class ProductService
         return productRepository.save(product);
     }
 
+    // NEW FEATURE: Update existing product fields without replacing its identity.
     public Product update(int productId, Product product)
     {
         validate(product);
@@ -85,6 +88,7 @@ public class ProductService
         return productRepository.save(existing);
     }
 
+    // BUG FIX: Flush deletion so database reference conflicts can be handled by the controller.
     @Transactional
     public void delete(int productId)
     {
