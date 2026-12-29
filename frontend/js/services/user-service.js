@@ -91,7 +91,12 @@ class UserService {
 
     register (username, password, confirm)
     {
-        const url = `${config.baseUrl}/register`;
+        const error = passwordErrorForNewValue(password);
+        if (error) {
+            templateBuilder.append('error', {error}, 'errors');
+            return;
+        }
+        const url = config.baseUrl + '/register';
         const register = {
             username: username,
             password: password,

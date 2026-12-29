@@ -25,6 +25,16 @@ public class ProfileController {
         return users.getByUserName(principal.getName()).getId();
     }
 
+    public record PasswordChange(String currentPassword, String newPassword) {
+        @Override public String toString() { return "PasswordChange[redacted]"; }
+    }
+
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(Principal principal, @RequestBody PasswordChange request) {
+        users.changePassword(userId(principal), request.currentPassword(), request.newPassword());
+    }
+
     @GetMapping
     public Profile getProfile(Principal principal) {
         return service.getByUserId(userId(principal));
