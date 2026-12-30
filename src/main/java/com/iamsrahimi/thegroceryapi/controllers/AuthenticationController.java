@@ -44,7 +44,7 @@ public class AuthenticationController {
     }
 
     // NEW FEATURE: Authentication API alias keeps the original login route working.
-    @PostMapping({"/login", "/api/auth/login"})
+    @PostMapping("/login")
     public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginDto loginDto) {
         try
         {
@@ -71,7 +71,7 @@ public class AuthenticationController {
     // NEW FEATURE: Register a customer and create their profile in one transaction.
     @Transactional
     @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping({"/register", "/api/auth/register"})
+    @PostMapping("/register")
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
 
         // IMPROVEMENT: Validate username and matching passwords before saving.
