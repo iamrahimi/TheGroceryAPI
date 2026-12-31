@@ -21,7 +21,7 @@ function fillIcons(root) {
 function stockPhoto(name) {
     const patterns = [/avocado/,/strawberr/,/banana/,/tomato/,/croissant/,/milk|egg/,/salmon/,/broccoli/,/fruit/,/vegetable|produce/,/bread|bakery/,/dairy|cheese/,/meat|fish|seafood/,/juice|drink|beverage/,/onion/,/rice|pantry/];
     const i = patterns.findIndex(pattern => pattern.test(String(name).toLowerCase()));
-    return i < 0 ? 'images/courier-white.png' : 'images/products/item-'+i+'.webp';
+    return i < 0 ? 'images/courier.webp' : 'images/products/item-'+i+'.webp';
 }
 function productPhoto(p) {
     if (!p.imageUrl) return stockPhoto(p.name);
@@ -74,7 +74,7 @@ function drawCategories(categories) {
         const img=document.createElement('img');
         img.alt='';
         img.src=stockPhoto(c.name);
-        if(img.src.endsWith('courier-white.png'))img.src='images/products/item-'+[12,10,6,9,11,8,13,15][i%8]+'.webp';
+        if(img.src.endsWith('courier.webp'))img.src='images/products/item-'+[12,10,6,9,11,8,13,15][i%8]+'.webp';
         button.dataset.category=c.categoryId;
         button.append(img,document.createTextNode(c.name));
         button.onclick=()=>{
@@ -121,5 +121,5 @@ function previewProducts(f) {
     return filePreview.products.filter(p=>(!f.cat||f.cat==p.categoryId)&&(!f.minPrice||p.price>=+f.minPrice)&&(!f.maxPrice||p.price<=+f.maxPrice)&&(!f.subCategory||p.subCategory===f.subCategory));
 }
 document.addEventListener('keydown',e=>{
-    if(e.key==='Escape' && !field('login-form'))hideModalForm();
+    if(e.key==='Escape')hideModalForm();
 });

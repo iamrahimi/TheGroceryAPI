@@ -8,7 +8,7 @@ const dialog = {
 };
 global.document = {addEventListener(){},getElementById:()=>dialog, querySelector:()=>null};
 global.window = {};
-// global.config = {baseUrl:'http://localhost:8080'};
+global.config = {baseUrl:'http://localhost:8080'};
 global.categoryService = {categories:[{categoryId:1,name:'Produce'}]};
 global.productPhoto = ()=>'apple.jpg';
 let product = {productId:7,name:'Apple',categoryId:1,subCategory:'Fresh',price:2.5,stock:3,description:'Crisp'};
@@ -20,7 +20,7 @@ global.axios = {get:async url=>{
     assert.equal(url,'http://localhost:8080/products/7');
     return {data:product};
 }};
-vm.runInThisContext(fs.readFileSync('js/product-details.js','utf8'));
+vm.runInThisContext(fs.readFileSync(require('node:path').join(__dirname, '..', 'js/product-details.js'),'utf8'));
 (async()=>{
     await openProduct('7');
     assert.equal(nodes['#detail-category'].textContent,'Produce · Fresh');
@@ -46,7 +46,7 @@ vm.runInThisContext(fs.readFileSync('js/product-details.js','utf8'));
     assert(nodes['.detail-grid'].hidden);
     assert.match(nodes['[role=status]'].textContent,/no longer available/);
     global.location={protocol:'file:'};
-    vm.runInThisContext(fs.readFileSync('js/file-preview.js','utf8'));
+    vm.runInThisContext(fs.readFileSync(require('node:path').join(__dirname, '..', 'js/file-preview.js'),'utf8'));
     await openProduct(1);
     assert.equal(nodes['#detail-name'].textContent,'Jasmine Rice');
     assert(nodes['.detail-add'].hidden);

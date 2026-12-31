@@ -22,14 +22,16 @@ class UserService {
 
     saveUser(user)
     {
-        this.currentUser = {
+        const session = {
             token: user.token,
             userId: user.user.id,
             username: user.user.username,
             role: user.user.authorities?.[0]?.name,
             roles: (user.user.authorities || []).map(authority => authority.name)
         }
-        localStorage.setItem('user', JSON.stringify(this.currentUser));
+        try { localStorage.setItem('user', JSON.stringify(session)); }
+        catch { throw new Error('Allow site storage in your browser and sign in again.'); }
+        this.currentUser = session;
     }
 
     loadUser()
@@ -89,17 +91,26 @@ class UserService {
         templateBuilder.build('header', user, 'header-user');
     }
 
-    register(username, password, confirmPassword) {
-        return axios.post(config.baseUrl + '/register', {username, password, confirmPassword});
+    async register(username, password, confirm)
+    {
+        const error = passwordErrorForNewValue(password);
+        if (error) throw new Error(error);
+        if (!username.trim()) throw new Error('Enter a username.');
+        if (password !== confirm) throw new Error('Passwords do not match.');
+        return axios.post(config.baseUserUrl + '/register', {
+            username: username.trim(), password, confirmPassword: confirm
+        });
     }
 
-    async login(username, password) {
-        const response = await axios.post(config.baseUrl + '/login', {username, password});
-        this.saveUser(response.data);
-        axios.defaults.headers.common = {Authorization: 'Bearer ' + this.currentUser.token};
-        this.setHeaderLogin();
-        productService.enableButtons();
-        cartService.loadCart();
+    async login(username, password)
+    {
+        const credentials = {username: username.trim(), password};
+        const options = {timeout: 12000, headers: {'Content-Type': 'application/json'}};
+        const response = await axios.post(config.baseUserUrl + '/login', credentials, options);
+        const data = response.data;
+        if (typeof data?.token !== 'string' || !data.token.trim() || !data.user?.username)
+            throw new Error('The server did not return a token and user. Check the backend version.');
+        return data;
     }
 
     logout()

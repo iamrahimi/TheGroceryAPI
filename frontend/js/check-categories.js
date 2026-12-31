@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 global.document = {addEventListener(){}, createElement:()=>({setAttribute(){}})};
-// global.config = {baseUrl:'http://localhost:8080'};
+global.config = {baseUrl:'http://localhost:8080'};
 let admin = false;
 global.userService = {isAdmin:()=>admin};
 const calls = [];
@@ -11,7 +11,7 @@ global.axios = {
     put(url, data) {calls.push(['PUT',url,data]);return {data:{categoryId:8,...data}}}
 };
 for (const name of ['categories-service','admin-categories'])
-    vm.runInThisContext(fs.readFileSync('js/services/'+name+'.js','utf8'));
+    vm.runInThisContext(fs.readFileSync(require('node:path').join(__dirname, '..', 'js/services/'+name+'.js'),'utf8'));
 categoryService = new CategoryService();
 const fields = {categoryName:{},description:{}};
 const form = {elements:fields,querySelectorAll:()=>[]};

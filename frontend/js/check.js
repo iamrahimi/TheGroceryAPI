@@ -3,7 +3,7 @@ const page={dataset:{},querySelectorAll:()=>[],isConnected:true},count={},total=
 const document={addEventListener(){},getElementById:id=>({'cart-items':count,total,main:{replaceChildren(){}}}[id]),createElement:()=>page};
 const userService={currentUser:{}},config={baseUrl:''},productPhoto=p=>p.name;
 let cart={1:2,2:1},attempts=0,errors=[];
-const templateBuilder={append:(name,d)=>errors.push(d.error),fetchTemplate:()=>({data:fs.readFileSync('templates/cart.html','utf8')})};
+const templateBuilder={append:(name,d)=>errors.push(d.error),fetchTemplate:()=>({data:fs.readFileSync(require('node:path').join(__dirname, '..', 'templates/cart.html'),'utf8')})};
 const axios={
  get(){return {data:{items:Object.entries(cart).map(([id,quantity])=>({product:{productId:+id,price:+id,stock:attempts===3?1:20,name:id=='1'?'Apple':'Pear'},quantity,lineTotal:quantity*id})),total:Object.entries(cart).reduce((s,[id,q])=>s+id*q,0)}}},
  delete(url){if(url==='/cart')cart={};else delete cart[url.at(-1)];return axios.get()},
@@ -17,7 +17,7 @@ const axios={
  return {data:{orderId:78,items:[{productId:2,quantity:3,salesPrice:2,lineTotal:6}],total:6}}}
 };
 global.document=document;Object.assign(global,{axios,userService,config,productPhoto,templateBuilder});
-for(const f of ['lib/mustache','services/shoppingcart-service'])vm.runInThisContext(fs.readFileSync('js/'+f+'.js','utf8'));
+for(const f of ['lib/mustache','services/shoppingcart-service'])vm.runInThisContext(fs.readFileSync(require('node:path').join(__dirname, '..', 'js/'+f+'.js'),'utf8'));
 const c=new ShoppingCartService();
 function check(...words){for(let w of words)assert(page.innerHTML.includes(w),w+' missing '+page.innerHTML);assert(!page.innerHTML.includes('{{'))}
 (async()=>{

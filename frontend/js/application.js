@@ -1,91 +1,77 @@
-function showLoginForm() {
-    if (window.filePreview) {
-        templateBuilder.append('message',{message:'Start the web server and Grocery API to sign in or register.'},'errors');
+
+// Ignore late template responses after closing or switching account cards.
+let authRequest = 0;
+function showAccountCard(template, focusId, ready) {
+    const request = ++authRequest;
+    templateBuilder.fetchTemplate(template).then(response => {
+        if (request !== authRequest) return;
+        const root = document.getElementById('login');
+        root.innerHTML = Mustache.render(response.data, {});
+        if (ready) ready();
+        document.getElementById(focusId).focus();
+    }).catch(() => {
+        if (request === authRequest)
+            templateBuilder.append('error', {error: 'Could not open the form. Please try again.'}, 'errors');
+    });
+}
+
+function showLoginForm()
+{
+    if(window.filePreview){templateBuilder.append('message',{message:'Start the web server and Grocery API to sign in.'},'errors');return;}
+    showAccountCard('login-form', 'username');
+}
+
+function hideModalForm()
+{
+    ++authRequest;
+    templateBuilder.clear('login');
+}
+
+function loginErrorMessage(error) {
+    const status = error.response?.status;
+    if (status === 401) return 'Incorrect username or password. Please try again.';
+    if (status === 403) return 'The server denied access (403). Check account permissions.';
+    if (status === 404) return 'Login route missing (404). Check the Spring Boot project and API URL.';
+    if (status >= 500) return 'Server error (' + status + '). Check the Spring Boot console.';
+    if (status) return 'The login request failed (HTTP ' + status + ').';
+    if (error.request || error.isAxiosError)
+        return 'Cannot reach ' + config.baseUserUrl + '. Check Spring Boot, the port and browser connection settings.';
+    return error.message || 'Unable to sign in. Please try again.';
+}
+
+async function submitLogin(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    const message = form.querySelector('#login-error');
+    const username = form.querySelector('#username').value.trim();
+    const password = form.querySelector('#password').value;
+    if (!username || !password) {
+        message.textContent = 'Enter your username and password.';
         return;
     }
-    templateBuilder.build('login-form', {}, 'login', () => setupLogin(document.getElementById('login-form')));
-}
-
-function setupLogin(dialog) {
-    const find = selector => dialog.querySelector(selector);
-    const form = find('form');
-    const {username, password, confirmPassword} = form.elements;
-    const submit = find('button[type=submit]');
-    const toggle = find('.auth-switch button');
-    const alert = find('[role=alert]');
-    const status = find('[role=status]');
-    let registering = false;
-    let pending = false;
-
-    function switchMode(create, message = '') {
-        registering = create;
-        password.value = confirmPassword.value = '';
-        password.autocomplete = create ? 'new-password' : 'current-password';
-        password.minLength = create ? 8 : 1;
-        find('#auth-confirm').hidden = confirmPassword.disabled = !create;
-        find('#auth-hint').hidden = !create;
-        find('#auth-title').textContent = submit.textContent = create ? 'Create account' : 'Sign in';
-        find('.auth-switch span').textContent = create ? 'Already have an account?' : 'New to TheGroceryAPI?';
-        toggle.textContent = create ? 'Back to sign in' : 'Create account';
-        alert.hidden = true;
-        status.hidden = !message;
-        status.textContent = message;
+    const request = authRequest;
+    submit.disabled = true;
+    submit.textContent = 'Signing in…';
+    message.textContent = '';
+    try {
+        const data = await userService.login(username, password);
+        if (!form.isConnected || request !== authRequest) return;
+        userService.saveUser(data);
+        axios.defaults.headers.common.Authorization = 'Bearer ' + data.token;
+    } catch (error) {
+        if (form.isConnected) message.textContent = loginErrorMessage(error);
+        return;
+    } finally {
+        submit.disabled = false;
+        submit.textContent = 'Login';
     }
-
-    function fail(message) {
-        alert.textContent = message;
-        alert.hidden = false;
-    }
-
-    toggle.onclick = () => {
-        switchMode(!registering);
-        username.focus();
-    };
-    find('.btn-close').onclick = () => dialog.close();
-    dialog.oncancel = event => { if (pending) event.preventDefault(); };
-    dialog.onclose = () => { form.reset(); dialog.remove(); };
-    form.onsubmit = async event => {
-        event.preventDefault();
-        if (pending) return;
-        status.hidden = alert.hidden = true;
-        const name = username.value.trim();
-        if (!name) return fail('Enter a username.');
-        if (registering) {
-            const error = passwordErrorForNewValue(password.value);
-            if (error) return fail(error);
-            if (password.value !== confirmPassword.value) return fail('Passwords do not match.');
-        }
-        pending = true;
-        const buttons = form.querySelectorAll('button');
-        buttons.forEach(button => button.disabled = true);
-        username.readOnly = password.readOnly = confirmPassword.readOnly = true;
-        try {
-            if (registering) {
-                await userService.register(name, password.value, confirmPassword.value);
-                username.value = name;
-                switchMode(false, 'Account created. Sign in with your new password.');
-                password.focus();
-            } else {
-                await userService.login(name, password.value);
-                dialog.close();
-            }
-        } catch (error) {
-            const code = error.response?.status;
-            if (registering && code === 409) fail('That username is taken. Choose another or sign in.');
-            else if (registering && code === 400) fail('Check your username and password and try again.');
-            else if (!registering && (code === 401 || code === 403)) fail('Incorrect username or password.');
-            else fail('Could not confirm your request. Check the connection and try again.');
-        } finally {
-            pending = false;
-            buttons.forEach(button => button.disabled = false);
-            username.readOnly = password.readOnly = confirmPassword.readOnly = false;
-        }
-    };
-    dialog.showModal();
-}
-
-function hideModalForm() {
-    templateBuilder.clear('login');
+    hideModalForm();
+    // A cart refresh failure must not be reported as a rejected password.
+    userService.setHeaderLogin();
+    productService.enableButtons();
+    await cartService.loadCart();
 }
 
 function showImageDetailForm(product, imageUrl)
@@ -163,3 +149,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadHome();
 });
+
+function showRegisterForm() {
+    showAccountCard('register', 'register-username');
+}
+
+async function registerNewUser(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const error = form.querySelector('#register-error');
+    const username = form.querySelector('#register-username').value.trim();
+    if (button.disabled) return;
+    button.disabled = true;
+    error.textContent = '';
+    try {
+        await userService.register(username, form.querySelector('#register-password').value,
+            form.querySelector('#register-confirm').value);
+        if (!form.isConnected) return;
+        showAccountCard('login-form', 'password', () => {
+            document.getElementById('username').value = username;
+            const notice = document.createElement('div');
+            notice.className = 'alert alert-success';
+            notice.setAttribute('role', 'status');
+            notice.textContent = 'Account created successfully. Please log in.';
+            document.querySelector('#login-form .modal-body').prepend(notice);
+        });
+    } catch (e) {
+        if (!form.isConnected) return;
+        const status = e.response?.status;
+        error.textContent = status === 409 ? 'Username already exists.' : status === 400 ?
+            'Check your username and password.' : e.response || e.request ?
+            'Registration failed. Please try again.' : e.message;
+    } finally {
+        button.disabled = false;
+    }
+}

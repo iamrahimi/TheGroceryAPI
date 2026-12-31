@@ -32,7 +32,6 @@ public class CategoriesController {
     }
 
     @GetMapping("/{id}/products")
-    // NEW FEATURE: Return products belonging to the selected category.
     public List<Product> getProductsById(@PathVariable("id") int id) {
         categories.getById(id);
         return products.listByCategoryId(id);
