@@ -89,17 +89,41 @@ class UserService {
         templateBuilder.build('header', user, 'header-user');
     }
 
-    register(username, password, confirmPassword) {
-        return axios.post(config.baseUrl + '/register', {username, password, confirmPassword});
+    async register(username, password, confirm)
+    {
+        const error = passwordErrorForNewValue(password);
+        if (error) throw new Error(error);
+        if (!username.trim()) throw new Error('Enter a username.');
+        if (password !== confirm) throw new Error('Passwords do not match.');
+        return axios.post(config.baseUrl + '/api/auth/register', {
+            username: username.trim(), password, confirmPassword: confirm
+        });
     }
 
-    async login(username, password) {
-        const response = await axios.post(config.baseUrl + '/login', {username, password});
-        this.saveUser(response.data);
-        axios.defaults.headers.common = {Authorization: 'Bearer ' + this.currentUser.token};
-        this.setHeaderLogin();
-        productService.enableButtons();
-        cartService.loadCart();
+    login (username, password)
+    {
+        const url = `${config.baseUrl}/api/auth/login`;
+        const login = {
+            username: username,
+            password: password
+        };
+
+        axios.post(url, login)
+            .then(response => {
+                this.saveUser(response.data)
+                this.setHeaderLogin();
+
+                axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
+                productService.enableButtons();
+                cartService.loadCart();
+            })
+            .catch(error => {
+                const data = {
+                    error: "Login failed."
+                };
+
+                templateBuilder.append("error", data, "errors")
+            })
     }
 
     logout()

@@ -1,26 +1,28 @@
-<dialog id="login-form" aria-labelledby="auth-title">
-  <form>
-    <div class="auth-heading">
-      <div class="brand"><img src="images/grocery-api.png" width="46" height="46" alt=""><span>TheGrocery<b>API</b></span></div>
-      <button type="button" class="btn-close" aria-label="Close"></button>
+<div id="login-form" class="modal" role="dialog" aria-modal="true" aria-labelledby="login-form-title" onclick="if (event.target === this) hideModalForm()">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="login-form-title">Login</h5>
+        <button type="button" class="auth-close" onclick="hideModalForm()" aria-label="Close">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); login()">
+      <div class="modal-body">
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control" id="username" placeholder="username">
+          <label for="username">Username</label>
+        </div>
+        <div class="form-floating mb-3">
+          <input type="password" class="form-control" id="password" placeholder="password">
+          <label for="password">Password</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link me-auto" onclick="showRegisterForm()">Register as a New User</button>
+        <button type="button" class="btn btn-secondary" onclick="hideModalForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </div>
+      </form>
     </div>
-    <h2 id="auth-title">Sign in</h2>
-    <p role="status" hidden></p>
-    <label>Username
-      <input class="form-control" name="username" autocomplete="username" autocapitalize="none" maxlength="50" required pattern=".*\S.*" autofocus>
-    </label>
-    <label>Password
-      <input class="form-control" type="password" name="password" autocomplete="current-password" required aria-describedby="auth-hint">
-    </label>
-    <small id="auth-hint" hidden>Use at least 8 characters and no more than 72 UTF-8 bytes.</small>
-    <label id="auth-confirm" hidden>Confirm password
-      <input class="form-control" type="password" name="confirmPassword" autocomplete="new-password" disabled required>
-    </label>
-    <p role="alert" hidden></p>
-    <button type="submit" class="btn btn-primary">Sign in</button>
-    <div class="auth-switch">
-      <span>New to TheGroceryAPI?</span>
-      <button type="button">Create account</button>
-    </div>
-  </form>
-</dialog>
+  </div>
+
+</div>
