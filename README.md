@@ -28,7 +28,7 @@ This README describes the cumulative GroceryApi / GroceryApi2 development work.
 | Persistence | Spring Data JPA, Hibernate, MySQL |
 | Security | Spring Security, JWT, BCrypt |
 | Development | Maven (existing host project), IntelliJ IDEA, MySQL Workbench |
-| Testing | Node.js, Python, SQLite-based SQL checks |
+| Testing | Node.js, SQLite-based SQL checks |
 
 ## Architecture
 
@@ -155,8 +155,6 @@ node check-admin.js
 node check-details.js
 node check-categories.js
 node check-profile.js
-cd ..
-python3 database/check_stock.py
 ```
 
 For live integration verification, register a test account, log in, update its profile, add and remove cart items, purchase multiple units, confirm stock decreases, and verify the saved order in MySQL using `database/verify_orders.sql`. Test insufficient inventory and confirm a normal customer cannot use administrator endpoints or read another customer's orders. Test duplicate usernames and invalid passwords as well.
