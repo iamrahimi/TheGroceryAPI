@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const read = file => fs.readFileSync(file, 'utf8');
+const read = file => fs.readFileSync(require('node:path').join(__dirname, '..', file), 'utf8');
 vm.runInThisContext(read('js/lib/mustache.js'));
 vm.runInThisContext(read('js/storefront.js').split('\n')[0]);
 vm.runInThisContext(read('js/services/orders-service.js'));

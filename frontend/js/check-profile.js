@@ -11,7 +11,7 @@ let loggedOut=false, calls=0;
 global.userService = {currentUser:{username:'test'}, getUserName:()=> 'test',logout(){loggedOut=true}};
 global.loadHome=()=>{};
 global.templateBuilder={append(){}};
-vm.runInThisContext(fs.readFileSync('js/services/profile-service.js','utf8'));
+vm.runInThisContext(fs.readFileSync(require('node:path').join(__dirname, '..', 'js/services/profile-service.js'),'utf8'));
 const service = new ProfileService();
 const page = {querySelector:get,isConnected:true};
 const event = {preventDefault(){}};
@@ -64,7 +64,7 @@ global.FormData = class { *[Symbol.iterator](){yield ['firstName',firstName.valu
     assert(loggedOut);
     for (const value of ['abcdefg','        ','😀😀😀😀😀😀😀']) assert(passwordError('old',value,value));
     for (const value of ['abcdefgh','abcdefghi','😀😀😀😀😀😀😀😀']) assert.equal(passwordError('old',value,value),'');
-    assert.match(fs.readFileSync('templates/password.html','utf8'), /minlength="8"/);
+    assert.match(fs.readFileSync(require('node:path').join(__dirname, '..', 'templates/password.html'),'utf8'), /minlength="8"/);
     assert(passwordError('old','ü'.repeat(37),'ü'.repeat(37)));
     console.log('PASS submenu, card, cancel, update, password validation, incorrect password and logout');
 })();

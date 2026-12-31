@@ -27,13 +27,51 @@ function hideModalForm()
     templateBuilder.clear('login');
 }
 
-function login()
-{
-    const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
+function loginErrorMessage(error) {
+    const status = error.response?.status;
+    if (status === 401) return 'Incorrect username or password. Please try again.';
+    if (status === 403) return 'The server denied access (403). Check account permissions.';
+    if (status === 404) return 'Login route missing (404). Check the Spring Boot project and API URL.';
+    if (status >= 500) return 'Server error (' + status + '). Check the Spring Boot console.';
+    if (status) return 'The login request failed (HTTP ' + status + ').';
+    if (error.request || error.isAxiosError)
+        return 'Cannot reach ' + config.baseUserUrl + '. Check Spring Boot, the port and browser connection settings.';
+    return error.message || 'Unable to sign in. Please try again.';
+}
 
-    userService.login(username, password);
-    hideModalForm()
+async function submitLogin(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    const message = form.querySelector('#login-error');
+    const username = form.querySelector('#username').value.trim();
+    const password = form.querySelector('#password').value;
+    if (!username || !password) {
+        message.textContent = 'Enter your username and password.';
+        return;
+    }
+    const request = authRequest;
+    submit.disabled = true;
+    submit.textContent = 'Signing in…';
+    message.textContent = '';
+    try {
+        const data = await userService.login(username, password);
+        if (!form.isConnected || request !== authRequest) return;
+        userService.saveUser(data);
+        axios.defaults.headers.common.Authorization = 'Bearer ' + data.token;
+    } catch (error) {
+        if (form.isConnected) message.textContent = loginErrorMessage(error);
+        return;
+    } finally {
+        submit.disabled = false;
+        submit.textContent = 'Login';
+    }
+    hideModalForm();
+    // A cart refresh failure must not be reported as a rejected password.
+    userService.setHeaderLogin();
+    productService.enableButtons();
+    await cartService.loadCart();
 }
 
 function showImageDetailForm(product, imageUrl)

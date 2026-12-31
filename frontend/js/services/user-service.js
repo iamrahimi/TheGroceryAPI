@@ -22,14 +22,16 @@ class UserService {
 
     saveUser(user)
     {
-        this.currentUser = {
+        const session = {
             token: user.token,
             userId: user.user.id,
             username: user.user.username,
             role: user.user.authorities?.[0]?.name,
             roles: (user.user.authorities || []).map(authority => authority.name)
         }
-        localStorage.setItem('user', JSON.stringify(this.currentUser));
+        try { localStorage.setItem('user', JSON.stringify(session)); }
+        catch { throw new Error('Allow site storage in your browser and sign in again.'); }
+        this.currentUser = session;
     }
 
     loadUser()
@@ -95,35 +97,20 @@ class UserService {
         if (error) throw new Error(error);
         if (!username.trim()) throw new Error('Enter a username.');
         if (password !== confirm) throw new Error('Passwords do not match.');
-        return axios.post(config.baseUrl + '/api/auth/register', {
+        return axios.post(config.baseUserUrl + '/register', {
             username: username.trim(), password, confirmPassword: confirm
         });
     }
 
-    login (username, password)
+    async login(username, password)
     {
-        const url = `${config.baseUrl}/api/auth/login`;
-        const login = {
-            username: username,
-            password: password
-        };
-
-        axios.post(url, login)
-            .then(response => {
-                this.saveUser(response.data)
-                this.setHeaderLogin();
-
-                axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
-                productService.enableButtons();
-                cartService.loadCart();
-            })
-            .catch(error => {
-                const data = {
-                    error: "Login failed."
-                };
-
-                templateBuilder.append("error", data, "errors")
-            })
+        const credentials = {username: username.trim(), password};
+        const options = {timeout: 12000, headers: {'Content-Type': 'application/json'}};
+        const response = await axios.post(config.baseUserUrl + '/login', credentials, options);
+        const data = response.data;
+        if (typeof data?.token !== 'string' || !data.token.trim() || !data.user?.username)
+            throw new Error('The server did not return a token and user. Check the backend version.');
+        return data;
     }
 
     logout()

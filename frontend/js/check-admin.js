@@ -1,11 +1,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const read = name => fs.readFileSync(name, 'utf8');
+const read = name => fs.readFileSync(require('node:path').join(__dirname, '..', name), 'utf8');
 global.document = {addEventListener() {}};
 global.window = {filePreview:true};
 global.localStorage = {setItem() {}};
-// global.config = {baseUrl:'http://localhost:8080'};
+global.config = {baseUrl:'http://localhost:8080'};
 const calls = [];
 global.axios = {};
 for (const method of ['post','put','delete']) axios[method] = (...args) => calls.push([method,...args]);

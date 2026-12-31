@@ -5,16 +5,17 @@
         <h5 class="modal-title" id="login-form-title">Login</h5>
         <button type="button" class="auth-close" onclick="hideModalForm()" aria-label="Close">&times;</button>
       </div>
-      <form onsubmit="event.preventDefault(); login()">
+      <form onsubmit="submitLogin(event)">
       <div class="modal-body">
         <div class="form-floating mb-3">
-          <input type="text" class="form-control" id="username" placeholder="username">
+          <input type="text" class="form-control" id="username" autocomplete="username" required placeholder="username">
           <label for="username">Username</label>
         </div>
         <div class="form-floating mb-3">
-          <input type="password" class="form-control" id="password" placeholder="password">
+          <input type="password" class="form-control" id="password" autocomplete="current-password" required placeholder="password">
           <label for="password">Password</label>
         </div>
+        <div id="login-error" class="text-danger" role="alert"></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-link me-auto" onclick="showRegisterForm()">Register as a New User</button>

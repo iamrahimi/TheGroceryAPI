@@ -1,6 +1,6 @@
-// Run with node check-auth-close.js from the frontend directory.
+// Run with node js/check-auth-close.js from the frontend directory.
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-const read = path => fs.readFileSync(path, 'utf8');
+const read = path => fs.readFileSync(require('node:path').join(__dirname, '..', path), 'utf8');
 const root = {innerHTML:''}, listeners = {};
 const ctx = vm.createContext({
     window:{}, localStorage:{getItem:()=>null},
